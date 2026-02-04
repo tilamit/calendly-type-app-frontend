@@ -1,0 +1,10 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\app",
+    "\\app\\core",
+    "\\app\\core\\services"
+  ],
+  "SelectedNode": "\\app\\core\\services\\auth.service.ts",
+  "PreviewInSolutionExplorer": false
+}
