@@ -64,13 +64,13 @@ export class IntegratedCalendarService {
     
     const payload: any = { ...bookingData };
     
-    if (bookingData.startTime instanceof Date) {
-      payload.startTime = (bookingData.startTime as Date).toISOString();
-    }
+    //if (bookingData.startTime instanceof Date) {
+    //  payload.startTime = (bookingData.startTime as Date).toISOString();
+    //}
     
-    if (bookingData.endTime instanceof Date) {
-      payload.endTime = (bookingData.endTime as Date).toISOString();
-    }
+    //if (bookingData.endTime instanceof Date) {
+    //  payload.endTime = (bookingData.endTime as Date).toISOString();
+    //}
     
     return this.api.post<BookingResponseDto>('/api/Bookings', payload);
   }
@@ -80,16 +80,16 @@ export class IntegratedCalendarService {
     
     if (bookingData.meetingTitle !== undefined) payload.meetingTitle = bookingData.meetingTitle;
     if (bookingData.meetingDescription !== undefined) payload.meetingDescription = bookingData.meetingDescription;
-    if (bookingData.startTime !== undefined) {
-      payload.startTime = bookingData.startTime instanceof Date 
-        ? (bookingData.startTime as Date).toISOString()
-        : bookingData.startTime;
-    }
-    if (bookingData.endTime !== undefined) {
-      payload.endTime = bookingData.endTime instanceof Date 
-        ? (bookingData.endTime as Date).toISOString()
-        : bookingData.endTime;
-    }
+    //if (bookingData.startTime !== undefined) {
+    //  payload.startTime = bookingData.startTime instanceof Date 
+    //    ? (bookingData.startTime as Date).toISOString()
+    //    : bookingData.startTime;
+    //}
+    //if (bookingData.endTime !== undefined) {
+    //  payload.endTime = bookingData.endTime instanceof Date 
+    //    ? (bookingData.endTime as Date).toISOString()
+    //    : bookingData.endTime;
+    //}
     if (bookingData.status !== undefined) payload.status = bookingData.status;
     
     return this.api.put<BookingResponseDto>(`/api/Bookings/${bookingId}`, payload);

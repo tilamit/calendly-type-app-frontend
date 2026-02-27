@@ -8,7 +8,8 @@ import { InteractiveMonthViewComponent } from './interactive-month-view.componen
 import { BookingFormComponent } from './booking-form.component';
 import { BookingDto } from '../../core/services/calendar-enhanced.service';
 import { BookingService } from '../../core/services/booking.service';
-import { BookingFormData } from '../../core/models/calendar-enhanced.model';
+import { BookingFormData } from 'src/app/core/models/calendar-enhanced.model';
+import { format, addDays } from 'date-fns';
 
 @Component({
   selector: 'app-enhanced-calendar-container',
@@ -273,11 +274,13 @@ export class EnhancedCalendarContainerComponent implements OnInit {
   formData: BookingFormData = {
     guestName: '',
     guestEmail: '',
-    availableSlots: '',
+    //availableSlots: '',
     startTime: new Date(),
     endTime: new Date(),
     meetingTitle: '',
-    meetingDescription: ''
+    meetingDescription: '',
+    availabilitySlotId: '',
+    userId: '22222222-2222-2222-2222-222222222222'
   };
 
 
@@ -322,13 +325,9 @@ export class EnhancedCalendarContainerComponent implements OnInit {
     //Format date as "2026-02-04" (Just the date part)
     //const dateStr = this.selectedDate.toISOString().split('T')[0];
 
-    //Create a new date that's 1 day ahead
-    const nextDate = new Date(this.selectedDate);
-    nextDate.setDate(nextDate.getDate() + 1); //This handles month/year rollover automatically
-
-    //Then format it
-    const dateStr = nextDate.toISOString().split('T')[0];
-
+    // Format the date directly without timezone issues
+    const dateStr = format(this.selectedDate, 'yyyy-MM-dd');
+    console.log(dateStr);
 
     this.bookingService.getUserBookingsByDateRange(userId, dateStr, dateStr).subscribe({
       next: (bookings) => {
@@ -399,7 +398,7 @@ export class EnhancedCalendarContainerComponent implements OnInit {
             guestName: booking.guestName,
             guestEmail: booking.guestEmail,
             meetingDescription: booking.meetingDescription || '',
-            availableSlots: booking.availableSlots,
+            availabilitySlotId: booking.availabilitySlotId,
             startTime: new Date(booking.startTime),
             endTime: new Date(booking.endTime)
           };
@@ -452,11 +451,12 @@ export class EnhancedCalendarContainerComponent implements OnInit {
     this.formData = {
       guestName: '',
       guestEmail: '',
-      availableSlots: '',
+      //availableSlots: '',
       startTime: new Date(),
       endTime: new Date(),
       meetingTitle: '',
-      meetingDescription: ''
+      meetingDescription: '',
+      availabilitySlotId: ''
     };
   }
 

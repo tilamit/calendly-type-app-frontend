@@ -1,4 +1,4 @@
-﻿export interface AvailabilityRule {
+export interface AvailabilityRule {
   id: string;
   userId: string;
   dayOfWeek: number;
@@ -12,4 +12,10 @@ export interface TimeSlot {
   startTime: string;
   endTime: string;
   isAvailable: boolean;
+  availabilitySlotId?: string;
+}
+
+export interface AvailableSlotDto {
+  startTime: string;
+  availabilitySlotId: string;
 }

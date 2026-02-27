@@ -12,8 +12,9 @@ import {
   debounceTime
 } from 'rxjs';
 import { ApiService } from './api.service';
-import { BookingFormData, CalendarDate } from '../models/calendar-enhanced.model';
+import { BookingFormData, CalendarDate } from 'src/app/core/models/calendar-enhanced.model';
 import { TimeSlot } from '../models/availability.model';
+import { BookingDetailsDto } from '../models/booking-details.model';
 
 //Interface for optimistic state
 interface OptimisticBooking {
@@ -25,6 +26,7 @@ interface OptimisticBooking {
 export interface BookingDto {
   id: string;
   userId: string;
+  availabilitySlotId: string;
   guestName: string;
   guestEmail: string;
   startTime: string;
@@ -216,7 +218,8 @@ export class CalendarEnhancedService implements OnDestroy {
       startTime: this.toTimeZoneIso(bookingData.startTime),
       endTime: this.toTimeZoneIso(bookingData.endTime),
       meetingTitle: bookingData.meetingTitle,
-      meetingDescription: bookingData.meetingDescription
+      meetingDescription: bookingData.meetingDescription,
+      availabilitySlotId: bookingData.availabilitySlotId
     };
 
     //Create a BookingDto for conflict detection
@@ -229,7 +232,8 @@ export class CalendarEnhancedService implements OnDestroy {
       endTime: this.toTimeZoneIso(bookingData.endTime),
       meetingTitle: bookingData.meetingTitle,
       meetingDescription: bookingData.meetingDescription || '',
-      status: 'optimistic'
+      status: 'optimistic',
+      availabilitySlotId: bookingData.availabilitySlotId || ''
     };
 
     //Check for conflicts before proceeding
@@ -289,6 +293,7 @@ export class CalendarEnhancedService implements OnDestroy {
     if (bookingData.endTime) payload.endTime = this.toTimeZoneIso(bookingData.endTime);
     if (bookingData.guestName) payload.guestName = bookingData.guestName;
     if (bookingData.guestEmail) payload.guestEmail = bookingData.guestEmail;
+    if (bookingData.availabilitySlotId) payload.availabilitySlotId = bookingData.availabilitySlotId;
 
     //Create updated BookingDto for conflict detection
     const currentBookings = this.existingBookings.value;
@@ -303,7 +308,8 @@ export class CalendarEnhancedService implements OnDestroy {
       endTime: bookingData.endTime ? this.toTimeZoneIso(bookingData.endTime) : existingBooking?.endTime || '',
       meetingTitle: bookingData.meetingTitle || existingBooking?.meetingTitle || '',
       meetingDescription: bookingData.meetingDescription || existingBooking?.meetingDescription || '',
-      status: 'updating'
+      status: 'updating',
+      availabilitySlotId: bookingData.availabilitySlotId || ''
     };
 
     //Check for conflicts
@@ -614,5 +620,9 @@ export class CalendarEnhancedService implements OnDestroy {
   //Get all optimistic bookings
   getOptimisticBookings(): OptimisticBooking[] {
     return this.optimisticState.value;
+  }
+
+  getBookingByLink(bookingLink: string): Observable<BookingDetailsDto> {
+    return this.api.get<BookingDetailsDto>(`/api/Bookings/link/${bookingLink}`);
   }
 }

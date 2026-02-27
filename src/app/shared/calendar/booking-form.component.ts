@@ -24,19 +24,24 @@ import { AvailabilityService } from '../../core/services/availability.service';
             <strong>Selected Date:</strong> {{ selectedDate | date:'fullDate' }}
           </div>
           
-          <div class="time-selection" *ngIf="availableSlots.length > 0">
-            <label>Select Time Slot:</label>
-            <div class="slot-buttons">
-              <button 
-                *ngFor="let slot of availableSlots" 
-                class="slot-btn"
-                [class.selected]="isSlotSelected(slot)"
-                (click)="selectSlot(slot)"
-              >
-                {{ slot.startTime | date:'shortTime' }} - {{ slot.endTime | date:'shortTime' }}
-              </button>
-            </div>
-          </div>
+<div class="time-selection" *ngIf="availableSlots.length > 0">
+  <label>Select Time Slot:</label>
+  <div class="slot-options">
+    <label *ngFor="let slot of availableSlots; let first = first" class="slot-option">
+      <input
+        type="radio"
+        name="timeSlot"
+        [value]="slot.availabilitySlotId"
+        [(ngModel)]="formData.availabilitySlotId"
+        [checked]="first && !formData.availabilitySlotId && !isEditing"
+        (change)="selectSlot(slot)"
+      >
+      <span class="slot-display">
+        {{ slot.startTime | date:'shortTime' }} - {{ slot.endTime | date:'shortTime' }}
+      </span>
+    </label>
+  </div>
+</div>
           
           <div *ngIf="availableSlots.length === 0" class="no-slots">
             No available time slots for this date.
@@ -90,10 +95,10 @@ import { AvailabilityService } from '../../core/services/availability.service';
               ></textarea>
             </div>
             
-            <div class="selected-time" *ngIf="selectedSlot">
+            <!--<div class="selected-time" *ngIf="selectedSlot">
               <strong>Selected Time:</strong> 
               {{ selectedSlot.startTime | date:'shortTime' }} - {{ selectedSlot.endTime | date:'shortTime' }}
-            </div>
+            </div>-->
             
             <div class="form-actions">
               <button type="button" class="btn-cancel" (click)="closeForm()">Cancel</button>
@@ -329,27 +334,29 @@ export class BookingFormComponent implements OnInit {
   @Output() bookingDeleted = new EventEmitter<string>();
 
   isProcessing = false;
-  
+
   availableSlots: TimeSlot[] = [];
   selectedSlot: TimeSlot | null = null;
   @Input() formData: BookingFormData = {
     guestName: '',
     guestEmail: '',
-    availableSlots: '',
+    userId: '22222222-2222-2222-2222-222222222222',
+    //availableSlots: '',
     startTime: new Date(),
     endTime: new Date(),
     meetingTitle: '',
-    meetingDescription: ''
+    meetingDescription: '',
+    availabilitySlotId: ''
   };
-  
-  constructor(private calendarService: CalendarEnhancedService, private service: AvailabilityService) {}
-  
+
+  constructor(private calendarService: CalendarEnhancedService, private service: AvailabilityService) { }
+
   ngOnInit(): void {
     if (this.selectedDate) {
       this.loadAvailableSlots();
     }
   }
-  
+
   private loadAvailableSlots(): void {
     if (!this.selectedDate) return;
 
@@ -363,8 +370,9 @@ export class BookingFormComponent implements OnInit {
 
     //Then format it
     const dateStr = nextDate.toISOString().split('T')[0];
+    console.log('Loading available slots for date:', dateStr);
 
-    this.service.getAvailableSlotsAsTimeSlots(userId, dateStr).subscribe({
+    this.service.getAvailableSlotsAsTimeSlots(userId, '2026-02-26').subscribe({
       next: (slots) => {
         this.availableSlots = slots;
 
@@ -381,20 +389,21 @@ export class BookingFormComponent implements OnInit {
       }
     });
   }
-  
+
   selectSlot(slot: TimeSlot): void {
     this.selectedSlot = slot;
     if (slot) {
       this.formData.startTime = new Date(slot.startTime);
       this.formData.endTime = new Date(slot.endTime);
+      this.formData.availabilitySlotId = slot.availabilitySlotId;
     }
   }
-  
+
   isSlotSelected(slot: TimeSlot): boolean {
     return this.selectedSlot?.startTime === slot.startTime &&
-           this.selectedSlot?.endTime === slot.endTime;
+      this.selectedSlot?.endTime === slot.endTime;
   }
-  
+
   isFormValid(): boolean {
     return !!(
       this.formData.meetingTitle &&
@@ -447,9 +456,14 @@ export class BookingFormComponent implements OnInit {
       //Emit optimistic create immediately
       this.bookingCreated.emit(tempBooking);
 
+      console.log('Optimistically created booking:', this.formData);
+
       //Call optimistic service
       this.calendarService.createBookingOptimistic(this.formData).subscribe({
         next: (newBooking) => {
+
+          console.log('Booking created successfully:', newBooking);
+
           this.isProcessing = false;
           console.log(newBooking.startTime + ' ' + newBooking.endTime);
           //Emit again with real data
@@ -465,10 +479,10 @@ export class BookingFormComponent implements OnInit {
     }
   }
 
-  
+
   //submitForm(): void {
   //  if (!this.isFormValid()) return;
-    
+
   //  if (this.isEditing && this.existingBookingId) {
   //    this.calendarService.updateBooking(this.existingBookingId, this.formData).subscribe({
   //      next: (updatedBooking) => {
@@ -494,12 +508,12 @@ export class BookingFormComponent implements OnInit {
   //    });
   //  }
   //}
-  
+
   deleteBooking(): void {
     if (!this.existingBookingId || !confirm('Are you sure you want to delete this booking?')) {
       return;
     }
-    
+
     this.calendarService.deleteBooking(this.existingBookingId).subscribe({
       next: (success) => {
         if (success) {
@@ -513,7 +527,7 @@ export class BookingFormComponent implements OnInit {
       }
     });
   }
-  
+
   closeForm(): void {
     this.formClosed.emit();
   }

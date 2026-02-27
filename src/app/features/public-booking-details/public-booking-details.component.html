@@ -1,0 +1,140 @@
+<div class="booking-details-container">
+  <!-- Loading State -->
+  <div class="loading-state" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Loading booking details...</p>
+  </div>
+
+  <!-- Error State -->
+  <div class="error-state" *ngIf="!loading && error">
+    <div class="error-icon">⚠️</div>
+    <h2>Unable to Load Booking</h2>
+    <p>{{ error }}</p>
+    <a routerLink="/" class="btn-primary">Go to Homepage</a>
+  </div>
+
+  <!-- Booking Details -->
+  <div class="booking-card" *ngIf="!loading && !error && booking">
+    <!-- Expired Banner -->
+    <div class="expired-banner" *ngIf="isExpired">
+      <div class="expired-icon">⏰</div>
+      <div class="expired-message">
+        <strong>Booking Expired</strong>
+        <span>{{ expiredMessage }}</span>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <div class="card-header">
+      <div class="header-content">
+        <h1>{{ booking.meetingTitle }}</h1>
+        <p class="host-name">Scheduled with {{ booking.userName }}</p>
+      </div>
+      <button class="share-button" (click)="copyBookingLink()" [attr.aria-label]="'Copy booking link'">
+        <span class="share-icon">🔗</span>
+        <span class="share-text">Share</span>
+      </button>
+    </div>
+
+    <!-- Main Content -->
+    <div class="card-content">
+      <!-- Date and Time Section -->
+      <div class="section datetime-section">
+        <div class="section-icon">📅</div>
+        <div class="section-content">
+          <h3>Date & Time</h3>
+          <div class="datetime-details">
+            <div class="date">{{ formatDate(booking.startTime) }}</div>
+            <div class="time">
+              {{ formatTime(booking.startTime) }} - {{ formatTime(booking.endTime) }}
+              <span class="duration">({{ getDuration() }})</span>
+            </div>
+            <div class="timezone-note">All times are in your local timezone</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Attendee Section -->
+      <div class="section attendee-section">
+        <div class="section-icon">👤</div>
+        <div class="section-content">
+          <h3>Attendee</h3>
+          <div class="attendee-details">
+            <div class="attendee-name">{{ booking.guestName }}</div>
+            <div class="attendee-email">{{ booking.guestEmail }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Description Section (if available) -->
+      <div class="section description-section" *ngIf="booking.meetingDescription">
+        <div class="section-icon">📝</div>
+        <div class="section-content">
+          <h3>Description</h3>
+          <p class="description-text">{{ booking.meetingDescription }}</p>
+        </div>
+      </div>
+
+      <!-- Booking Info Section -->
+      <div class="section info-section">
+        <div class="section-icon">ℹ️</div>
+        <div class="section-content">
+          <h3>Booking Information</h3>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label">Booking ID:</span>
+              <div class="info-value id-enhanced-container">
+                <span class="id-text" [class.expanded]="isIdExpanded">
+                  {{ isIdExpanded ? booking.id : (booking.id | slice:0:8) + '...' }}
+                </span>
+                <div class="id-actions">
+                  <button class="id-action-btn toggle" (click)="toggleId()" [attr.aria-label]="isIdExpanded ? 'Show less' : 'Show more'">
+                    <span class="action-icon">{{ isIdExpanded ? '▲' : '▼' }}</span>
+                  </button>
+                  <button class="id-action-btn copy" (click)="copyIdToClipboard()" [class.copied]="copySuccess" aria-label="Copy ID">
+                    <span class="action-icon">{{ copySuccess ? '✓' : '📋' }}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!--<div class="info-item">
+    <span class="info-label">Booking ID:</span>
+    <span class="info-value">{{ booking.id | slice:0:8 }}...</span>
+  </div>-->
+            <div class="info-item">
+              <span class="info-label">Created:</span>
+              <span class="info-value">{{ booking.createdAt | date:'mediumDate' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Status:</span>
+              <span class="info-value status-badge" [class.active]="!isExpired" [class.expired]="isExpired">
+                {{ isExpired ? 'Expired' : 'Confirmed' }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="action-buttons">
+        <button class="btn-secondary" (click)="addToCalendar()" [disabled]="isExpired">
+          <span class="btn-icon">📆</span>
+          Add to Calendar
+        </button>
+        <button class="btn-outline" (click)="copyBookingLink()">
+          <span class="btn-icon">🔗</span>
+          Copy Link
+        </button>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="card-footer">
+      <p class="footer-note">
+        This booking was scheduled using Meeting Scheduler.
+        <a href="/" class="footer-link">Learn more</a>
+      </p>
+    </div>
+  </div>
+</div>

@@ -20,6 +20,7 @@ export interface UpdateBookingDto {
 }
 
 export interface BookingDto {
+  availabilitySlotId: string;
   id: string;
   userId: string;
   userName: string;
