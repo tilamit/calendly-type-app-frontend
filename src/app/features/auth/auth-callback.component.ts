@@ -15,7 +15,7 @@ export class AuthCallbackComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private auth: AuthService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     const code = this.route.snapshot.queryParamMap.get('code');
@@ -23,32 +23,20 @@ export class AuthCallbackComponent implements OnInit {
       console.log('Authorization code found:', code);
 
       this.auth.handleCallback(code).subscribe({
-        next: () => {
-          //Navigate first, then trigger refresh
-          this.router.navigate(['/dashboard']).then(() => {
-            //Refresh the dashboard component after navigation
-            setTimeout(() => {
-              this.reloadPage();
-            }, 100);
-          });
+        next: (user) => {
+          console.log('Login successful for user:', user);
+          // Simply navigate to dashboard on success
+          this.router.navigate(['/dashboard']);
         },
-        error: () => {
-          //Navigate first, then trigger refresh
-          this.router.navigate(['/auth/login']).then(() => {
-            //Refresh the dashboard component after navigation
-            setTimeout(() => {
-              this.reloadPage();
-            }, 100);
-          });
+        error: (error) => {
+          console.error('Auth callback error:', error);
+          // Navigate to login on error
+          this.router.navigate(['/auth/login']);
         },
       });
     } else {
+      console.error('No authorization code found');
       this.router.navigate(['/auth/login']);
     }
-  }
-
-  //Reload
-  reloadPage(): void {
-    window.location.reload();
   }
 }

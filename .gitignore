@@ -119,3 +119,4 @@ ehthumbs.db
 .env.*.local
 
 # End of Angular specific ignores
+/.vs

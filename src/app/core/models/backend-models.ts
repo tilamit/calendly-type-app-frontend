@@ -20,6 +20,7 @@ export interface UpdateBookingDto {
 }
 
 export interface BookingDto {
+  availabilitySlotId: string;
   id: string;
   userId: string;
   userName: string;
@@ -44,9 +45,9 @@ export interface BookingResponseDto {
 export interface AvailabilitySlotDto {
   id: string;
   userId: string;
-  dayOfWeek: number; //0 = Sunday, 1 = Monday etc.
-  startTime: string; //"HH:mm:ss"
-  endTime: string; //"HH:mm:ss"
+  dayOfWeek: number; // 0 = Sunday, 1 = Monday etc.
+  startTime: string; // "HH:mm:ss"
+  endTime: string; // "HH:mm:ss"
   isRecurring: boolean;
   validFrom?: string;
   validTo?: string;

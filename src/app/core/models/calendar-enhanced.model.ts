@@ -12,12 +12,12 @@ export interface BookingFormData {
   id?: string;
   guestName: string;
   guestEmail: string;
-  availableSlots: string;
   startTime: Date;
   endTime: Date;
   meetingTitle: string;
   meetingDescription: string;
   userId?: string;
+  availabilitySlotId?: string | null;
 }
 
 export interface CalendarViewEvent {

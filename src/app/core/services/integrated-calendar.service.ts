@@ -24,12 +24,12 @@ export class IntegratedCalendarService {
     });
   }
 
-  //Convert available Date[] to TimeSlot[]
+  // Convert available Date[] to TimeSlot[]
   getAvailableSlotsAsTimeSlots(date: Date): Observable<TimeSlot[]> {
     return this.getAvailableSlots(date).pipe(
       map(dateTimes => dateTimes.map(dt => {
         const startTime = new Date(dt);
-        const endTime = new Date(startTime.getTime() + 30 * 60000); //30 minutes slots
+        const endTime = new Date(startTime.getTime() + 30 * 60000);
         return {
           date: date.toISOString().split('T')[0],
           startTime,
@@ -45,7 +45,7 @@ export class IntegratedCalendarService {
     return this.api.get<BookingDto[]>(`/api/Bookings/user/${userId}`);
   }
 
-  //Get bookings for a specific date
+  // Get bookings for a specific date
   getBookingsForDate(date: Date): Observable<BookingDto[]> {
     return this.getUserBookings().pipe(
       map(bookings => bookings.filter(booking => {
@@ -54,23 +54,15 @@ export class IntegratedCalendarService {
       }))
     );
   }
-
-  //Create a new booking
+   
+  // Create a new booking
   createBooking(bookingData: CreateBookingDto): Observable<BookingResponseDto> {
-    //Add userId if not provided
+    // Add userId if not provided
     if (!bookingData.userId) {
       bookingData.userId = this.getCurrentUserId();
     }
     
     const payload: any = { ...bookingData };
-    
-    if (bookingData.startTime instanceof Date) {
-      payload.startTime = (bookingData.startTime as Date).toISOString();
-    }
-    
-    if (bookingData.endTime instanceof Date) {
-      payload.endTime = (bookingData.endTime as Date).toISOString();
-    }
     
     return this.api.post<BookingResponseDto>('/api/Bookings', payload);
   }
@@ -80,27 +72,18 @@ export class IntegratedCalendarService {
     
     if (bookingData.meetingTitle !== undefined) payload.meetingTitle = bookingData.meetingTitle;
     if (bookingData.meetingDescription !== undefined) payload.meetingDescription = bookingData.meetingDescription;
-    if (bookingData.startTime !== undefined) {
-      payload.startTime = bookingData.startTime instanceof Date 
-        ? (bookingData.startTime as Date).toISOString()
-        : bookingData.startTime;
-    }
-    if (bookingData.endTime !== undefined) {
-      payload.endTime = bookingData.endTime instanceof Date 
-        ? (bookingData.endTime as Date).toISOString()
-        : bookingData.endTime;
-    }
+ 
     if (bookingData.status !== undefined) payload.status = bookingData.status;
     
     return this.api.put<BookingResponseDto>(`/api/Bookings/${bookingId}`, payload);
   }
 
-  //Delete a booking
+  // Delete a booking
   deleteBooking(bookingId: string): Observable<{ message: string }> {
     return this.api.delete<{ message: string }>(`/api/Bookings/${bookingId}`);
   }
 
-  //Get availability slots for a user
+  // Get availability slots for a user
   getAvailabilitySlots(): Observable<AvailabilitySlotDto[]> {
     const userId = this.getCurrentUserId();
     return this.api.get<AvailabilitySlotDto[]>(`/api/Availability/${userId}`);
@@ -116,11 +99,11 @@ export class IntegratedCalendarService {
         const lastDay = new Date(year, month + 1, 0);
         const today = new Date();
         
-        //Start from the first Sunday of the calendar grid
+        // Start from the first Sunday of the calendar grid
         const startDate = new Date(firstDay);
         startDate.setDate(startDate.getDate() - startDate.getDay());
         
-        //End at the last Saturday of the calendar grid
+        // End at the last Saturday of the calendar grid
         const endDate = new Date(lastDay);
         endDate.setDate(endDate.getDate() + (6 - endDate.getDay()));
         
@@ -130,7 +113,7 @@ export class IntegratedCalendarService {
           const isCurrentMonth = currentDate.getMonth() === month;
           const isToday = currentDate.toDateString() === today.toDateString();
           
-          //Check if this date has any bookings
+          // Check if this date has any bookings
           const dateBookings = bookings.filter(booking => {
             const bookingDate = new Date(booking.startTime).toDateString();
             return bookingDate === currentDate.toDateString();
@@ -143,7 +126,7 @@ export class IntegratedCalendarService {
             isCurrentMonth,
             isToday,
             hasBookings,
-            availableSlots: [] //Will be loaded when date is clicked
+            availableSlots: [] // Will be loaded when date is clicked
           });
           
           currentDate.setDate(currentDate.getDate() + 1);
@@ -157,7 +140,7 @@ export class IntegratedCalendarService {
   checkSlotAvailability(startTime: Date, endTime: Date): Observable<boolean> {
     return this.getAvailableSlots(startTime).pipe(
       map(availableSlots => {
-        //Check if the startTime is in the available slots (Rounded to nearest 30 min)
+        // Check if the startTime is in the available slots (Rounded to nearest 30 min)
         const startRounded = new Date(startTime);
         startRounded.setMinutes(Math.floor(startRounded.getMinutes() / 30) * 30);
         startRounded.setSeconds(0, 0);
@@ -174,8 +157,8 @@ export class IntegratedCalendarService {
     const userStr = localStorage.getItem('current_user');
     if (userStr) {
       const user = JSON.parse(userStr);
-      return user.id || '22222222-2222-2222-2222-222222222222'; //Default user id
+      return user.id || '22222222-2222-2222-2222-222222222222'; // Default user id
     }
-    return '22222222-2222-2222-2222-222222222222'; //Default user id
+    return '22222222-2222-2222-2222-222222222222'; // Default user id
   }
 }

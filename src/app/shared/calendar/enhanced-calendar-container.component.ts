@@ -8,7 +8,8 @@ import { InteractiveMonthViewComponent } from './interactive-month-view.componen
 import { BookingFormComponent } from './booking-form.component';
 import { BookingDto } from '../../core/services/calendar-enhanced.service';
 import { BookingService } from '../../core/services/booking.service';
-import { BookingFormData } from '../../core/models/calendar-enhanced.model';
+import { BookingFormData } from 'src/app/core/models/calendar-enhanced.model';
+import { format, addDays } from 'date-fns';
 
 @Component({
   selector: 'app-enhanced-calendar-container',
@@ -273,11 +274,12 @@ export class EnhancedCalendarContainerComponent implements OnInit {
   formData: BookingFormData = {
     guestName: '',
     guestEmail: '',
-    availableSlots: '',
     startTime: new Date(),
     endTime: new Date(),
     meetingTitle: '',
-    meetingDescription: ''
+    meetingDescription: '',
+    availabilitySlotId: '',
+    userId: '22222222-2222-2222-2222-222222222222'
   };
 
 
@@ -314,25 +316,18 @@ export class EnhancedCalendarContainerComponent implements OnInit {
   loadDailyBookings(): void {
     if (!this.selectedDate) return;
 
-    //Extract id
+    // Extract id
     const userString = localStorage.getItem('current_user') ?? '{}';
     const user = JSON.parse(userString);
     const userId = user?.id;
 
-    //Format date as "2026-02-04" (Just the date part)
-    //const dateStr = this.selectedDate.toISOString().split('T')[0];
-
-    //Create a new date that's 1 day ahead
-    const nextDate = new Date(this.selectedDate);
-    nextDate.setDate(nextDate.getDate() + 1); //This handles month/year rollover automatically
-
-    //Then format it
-    const dateStr = nextDate.toISOString().split('T')[0];
-
+    // Format the date directly without timezone issues
+    const dateStr = format(this.selectedDate, 'yyyy-MM-dd');
+    console.log(dateStr);
 
     this.bookingService.getUserBookingsByDateRange(userId, dateStr, dateStr).subscribe({
       next: (bookings) => {
-        this.dailyBookings = bookings; //Keep as-is, dates are strings
+        this.dailyBookings = bookings; // Keep as-is, dates are strings
       },
       error: (err) => {
         console.error('Error loading daily bookings:', err);
@@ -341,47 +336,14 @@ export class EnhancedCalendarContainerComponent implements OnInit {
     });
   }
 
-  //loadDailyBookings(): void {
-  //  if (!this.selectedDate) return;
-
-  //  const startDate = new Date(this.selectedDate);
-  //  startDate.setHours(0, 0, 0, 0);
-
-  //  const endDate = new Date(this.selectedDate);
-  //  endDate.setHours(23, 59, 59, 999);
-
-  //  this.calendarService.getBookings(startDate, endDate).subscribe({
-  //    next: (bookings) => {
-  //      //this.dailyBookings = bookings.map(booking => ({
-  //      //  ...booking,
-  //      //  startTime: new Date(booking.startTime),
-  //      //  endTime: new Date(booking.endTime)
-  //      //}));
-  //    },
-  //    error: (err) => {
-  //      console.error('Error loading daily bookings:', err);
-  //      this.dailyBookings = [];
-  //    }
-  //  });
-  //}
-
   showNewBookingForm(): void {
     this.isEditingBooking = false;
     this.editingBookingId = null;
     this.showBookingForm = true;
   }
 
-  //editBooking(booking: BookingDto): void {
-  //  this.isEditingBooking = true;
-  //  this.editingBookingId = booking.id;
-  //  this.showBookingForm = true;
-  //}
-
   editBooking(booking: BookingDto): void {
-    //Clear form first
-    //this.resetForm();
-
-    //Load booking details from backend
+    // Load booking details from backend
     this.bookingService.getBookingById(booking.id).subscribe({
       next: (response) => {
         if (response.success && response.booking) {
@@ -389,31 +351,23 @@ export class EnhancedCalendarContainerComponent implements OnInit {
 
           console.log(booking);
 
-          //Set editing mode
+          // Set editing mode
           this.isEditingBooking = true;
           this.editingBookingId = booking.id;
 
-          //Set form values
+          // Set form values
           this.formData = {
             meetingTitle: booking.meetingTitle,
             guestName: booking.guestName,
             guestEmail: booking.guestEmail,
             meetingDescription: booking.meetingDescription || '',
-            availableSlots: booking.availableSlots,
+            availabilitySlotId: booking.availabilitySlotId,
             startTime: new Date(booking.startTime),
             endTime: new Date(booking.endTime)
           };
 
-          //Set selected date from booking
+          // Set selected date from booking
           this.selectedDate = new Date(booking.startTime);
-
-          //Load available slots for this date
-          //this.loadAvailableSlots();
-
-          ////Try to select the time slot that matches the booking
-          //setTimeout(() => {
-          //  this.selectMatchingTimeSlot(booking.startTime, booking.endTime);
-          //}, 100); // Small delay to ensure slots are loaded
 
           this.showBookingForm = true;
         } else {
@@ -448,15 +402,15 @@ export class EnhancedCalendarContainerComponent implements OnInit {
     this.isEditingBooking = false;
     this.editingBookingId = null;
 
-    //Reset form data
+    // Reset form data
     this.formData = {
       guestName: '',
       guestEmail: '',
-      availableSlots: '',
       startTime: new Date(),
       endTime: new Date(),
       meetingTitle: '',
-      meetingDescription: ''
+      meetingDescription: '',
+      availabilitySlotId: ''
     };
   }
 

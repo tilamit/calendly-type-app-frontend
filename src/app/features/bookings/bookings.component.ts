@@ -29,7 +29,7 @@ export class BookingsComponent implements OnInit {
   constructor(private bookingService: BookingService) { }
 
   ngOnInit(): void {
-    //Extract id
+    // Extract id
     const userString = localStorage.getItem('current_user') ?? '{}';
     const user = JSON.parse(userString);
     const userId = user?.id;
