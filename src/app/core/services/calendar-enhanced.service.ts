@@ -16,7 +16,7 @@ import { BookingFormData, CalendarDate } from 'src/app/core/models/calendar-enha
 import { TimeSlot } from '../models/availability.model';
 import { BookingDetailsDto } from '../models/booking-details.model';
 
-//Interface for optimistic state
+// Interface for optimistic state
 interface OptimisticBooking {
   id: string;
   data: any;
@@ -36,11 +36,11 @@ export interface BookingDto {
   status: string;
 }
 
-//Interface for conflict detection
+// Interface for conflict detection
 interface ConflictResult {
   hasConflict: boolean;
   conflictingEvents: BookingDto[];
-  suggestions: TimeSlot[]; //Changed from BookingDto[] to TimeSlot[]
+  suggestions: TimeSlot[]; // Changed from BookingDto[] to TimeSlot[]
 }
 
 @Injectable({ providedIn: 'root' })
@@ -56,11 +56,11 @@ export class CalendarEnhancedService implements OnDestroy {
     suggestions: []
   });
 
-  //Public observables for conflict detection
+  // Public observables for conflict detection
   conflictsObservable$ = this.conflicts$.asObservable();
   existingBookings$ = this.existingBookings.asObservable();
 
-  //For cleanup
+  // For cleanup
   private destroy$ = new Subject<void>();
 
   constructor(private api: ApiService) {
@@ -72,7 +72,7 @@ export class CalendarEnhancedService implements OnDestroy {
     this.destroy$.complete();
   }
 
-  //Helper: Produce an ISO-like string in the given IANA timezone (Default Europe/London)
+  // Helper: Produce an ISO-like string in the given IANA timezone
   private toTimeZoneIso(input: Date | string, timeZone = 'Europe/London'): string {
     const date = typeof input === 'string' ? new Date(input) : input;
     const dtf = new Intl.DateTimeFormat('en-GB', {
@@ -98,11 +98,11 @@ export class CalendarEnhancedService implements OnDestroy {
     const min = partMap['minute'];
     const s = partMap['second'];
 
-    //Timestamp for the target-zone wall time interpreted as UTC
+    // Timestamp for the target-zone wall time interpreted as UTC
     const utcTimestampForTarget = Date.UTC(Number(y), Number(m) - 1, Number(d), Number(h), Number(min), Number(s));
-    //Actual instant timestamp
+    // Actual instant timestamp
     const actualTimestamp = date.getTime();
-    //Offset in minutes: positive when target timezone is ahead of UTC (e.g., BST -> +60)
+    // Offset in minutes: positive when target timezone is ahead of UTC (e.g., BST -> +60)
     const offsetMinutes = Math.round((utcTimestampForTarget - actualTimestamp) / 60000);
 
     const sign = offsetMinutes >= 0 ? '+' : '-';
@@ -113,18 +113,18 @@ export class CalendarEnhancedService implements OnDestroy {
     return `${y}-${m}-${d}T${h}:${min}:${s}${sign}${offsetH}:${offsetM}`;
   }
 
-  //Helper: Extract date part from ISO string
+  // Helper: Extract date part from ISO string
   private extractDatePart(isoString: string): string {
     return isoString.split('T')[0];
   }
 
-  //Helper: Extract time part from ISO string
+  // Helper: Extract time part from ISO string
   private extractTimePart(isoString: string): string {
     const timePart = isoString.split('T')[1];
-    return timePart ? timePart.substring(0, 5) : '00:00'; //HH:MM format
+    return timePart ? timePart.substring(0, 5) : '00:00'; // HH:MM format
   }
 
-  //Get available slots for a specific date
+  // Get available slots for a specific date
   getAvailableSlots(date: Date): Observable<TimeSlot[]> {
     const dateStr = this.toTimeZoneIso(date).split('T')[0];
     const userId = this.getCurrentUserId();
@@ -134,7 +134,7 @@ export class CalendarEnhancedService implements OnDestroy {
     });
   }
 
-  //Get all bookings for a date range
+  // Get all bookings for a date range
   getBookings(startDate: Date, endDate: Date): Observable<BookingDto[]> {
     const params = {
       startDate: this.toTimeZoneIso(startDate),
@@ -143,13 +143,13 @@ export class CalendarEnhancedService implements OnDestroy {
     };
     return this.api.get<BookingDto[]>('/api/Bookings/range', params).pipe(
       tap(bookings => {
-        //Update existing bookings for conflict detection
+        // Update existing bookings for conflict detection
         this.existingBookings.next(bookings);
       })
     );
   }
 
-  //Create a new booking
+  // Create a new booking
   createBooking(bookingData: BookingFormData): Observable<BookingDto> {
     const payload = {
       userId: this.getCurrentUserId(),
@@ -163,7 +163,7 @@ export class CalendarEnhancedService implements OnDestroy {
     return this.api.post<BookingDto>('/api/Bookings', payload);
   }
 
-  //Update an existing booking
+  // Update an existing booking
   updateBooking(bookingId: string, bookingData: Partial<BookingFormData>): Observable<BookingDto> {
     const payload: any = {};
 
@@ -177,17 +177,17 @@ export class CalendarEnhancedService implements OnDestroy {
     return this.api.put<BookingDto>(`/api/Bookings/${bookingId}`, payload);
   }
 
-  //Delete a booking
+  // Delete a booking
   deleteBooking(bookingId: string): Observable<boolean> {
     return this.api.delete<boolean>(`/api/Bookings/${bookingId}`);
   }
 
-  //Get calendar data for a specific month
+  // Get calendar data for a specific month
   getCalendarMonth(year: number, month: number): Observable<CalendarDate[]> {
     const userId = this.getCurrentUserId();
     return this.api.get<CalendarDate[]>('/api/Calendar/month', {
       year,
-      month: month + 1, //API expects 1-based month
+      month: month + 1, // API expects 1-based month
       userId
     }).pipe(
       map(dates => dates.map(date => ({
@@ -207,7 +207,7 @@ export class CalendarEnhancedService implements OnDestroy {
       .pipe(map(response => response.available));
   }
 
-  //Optimistic create (Enhanced with conflict check)
+  // Optimistic create (Enhanced with conflict check)
   createBookingOptimistic(bookingData: BookingFormData): Observable<BookingDto> {
     const tempId = `temp-${Date.now()}`;
 
@@ -222,7 +222,7 @@ export class CalendarEnhancedService implements OnDestroy {
       availabilitySlotId: bookingData.availabilitySlotId
     };
 
-    //Create a BookingDto for conflict detection
+    // Create a BookingDto for conflict detection
     const tempBookingDto: BookingDto = {
       id: tempId,
       userId: this.getCurrentUserId(),
@@ -236,13 +236,13 @@ export class CalendarEnhancedService implements OnDestroy {
       availabilitySlotId: bookingData.availabilitySlotId || ''
     };
 
-    //Check for conflicts before proceeding
+    // Check for conflicts before proceeding
     const conflicts = this.checkBookingConflict(tempBookingDto);
     if (conflicts.hasConflict) {
       console.warn('Conflict detected before optimistic create:', conflicts);
     }
 
-    //Add to optimistic state
+    // Add to optimistic state
     const currentState = this.optimisticState.value;
     this.optimisticState.next([
       ...currentState,
@@ -253,28 +253,28 @@ export class CalendarEnhancedService implements OnDestroy {
       }
     ]);
 
-    //Add to existing bookings for real-time conflict detection
+    // Add to existing bookings for real-time conflict detection
     const currentBookings = this.existingBookings.value;
     this.existingBookings.next([...currentBookings, tempBookingDto]);
 
     return this.api.post<BookingDto>('/api/Bookings', payload).pipe(
       tap(serverResponse => {
-        //Remove from optimistic state on success
+        // Remove from optimistic state on success
         const updatedState = currentState.filter(item => item.id !== tempId);
         this.optimisticState.next(updatedState);
 
-        //Update existing bookings with real data
+        // Update existing bookings with real data
         const updatedBookings = currentBookings.map(b =>
           b.id === tempId ? serverResponse : b
         );
         this.existingBookings.next(updatedBookings);
       }),
       catchError(error => {
-        //Remove from optimistic state on error (rollback)
+        // Remove from optimistic state on error (rollback)
         const updatedState = currentState.filter(item => item.id !== tempId);
         this.optimisticState.next(updatedState);
 
-        //Remove from existing bookings on error
+        // Remove from existing bookings on error
         const updatedBookings = currentBookings.filter(b => b.id !== tempId);
         this.existingBookings.next(updatedBookings);
 
@@ -283,7 +283,7 @@ export class CalendarEnhancedService implements OnDestroy {
     );
   }
 
-  //Optimistic update (Enhanced with conflict check)
+  // Optimistic update (Enhanced with conflict check)
   updateBookingOptimistic(bookingId: string, bookingData: Partial<BookingFormData>): Observable<BookingDto> {
     const payload: any = {};
 
@@ -295,7 +295,7 @@ export class CalendarEnhancedService implements OnDestroy {
     if (bookingData.guestEmail) payload.guestEmail = bookingData.guestEmail;
     if (bookingData.availabilitySlotId) payload.availabilitySlotId = bookingData.availabilitySlotId;
 
-    //Create updated BookingDto for conflict detection
+    // Create updated BookingDto for conflict detection
     const currentBookings = this.existingBookings.value;
     const existingBooking = currentBookings.find(b => b.id === bookingId);
 
@@ -312,13 +312,13 @@ export class CalendarEnhancedService implements OnDestroy {
       availabilitySlotId: bookingData.availabilitySlotId || ''
     };
 
-    //Check for conflicts
+    // Check for conflicts
     const conflicts = this.checkBookingConflict(updatedBookingDto, bookingId);
     if (conflicts.hasConflict) {
       console.warn('Conflict detected before optimistic update:', conflicts);
     }
 
-    //Store current state for rollback
+    // Store current state for rollback
     const currentState = this.optimisticState.value;
     this.optimisticState.next([
       ...currentState,
@@ -329,7 +329,7 @@ export class CalendarEnhancedService implements OnDestroy {
       }
     ]);
 
-    //Update existing bookings for conflict detection
+    // Update existing bookings for conflict detection
     const updatedBookings = currentBookings.map(b =>
       b.id === bookingId ? updatedBookingDto : b
     );
@@ -337,22 +337,22 @@ export class CalendarEnhancedService implements OnDestroy {
 
     return this.api.put<BookingDto>(`/api/Bookings/${bookingId}`, payload).pipe(
       tap(serverResponse => {
-        //Remove from optimistic state on success
+        // Remove from optimistic state on success
         const updatedState = currentState.filter(item => item.id !== bookingId);
         this.optimisticState.next(updatedState);
 
-        //Update existing bookings with real data
+        // Update existing bookings with real data
         const finalBookings = updatedBookings.map(b =>
           b.id === bookingId ? serverResponse : b
         );
         this.existingBookings.next(finalBookings);
       }),
       catchError(error => {
-        //Remove from optimistic state on error (Rollback)
+        // Remove from optimistic state on error (Rollback)
         const updatedState = currentState.filter(item => item.id !== bookingId);
         this.optimisticState.next(updatedState);
 
-        //Rollback existing bookings
+        // Rollback existing bookings
         this.existingBookings.next(currentBookings);
 
         return throwError(() => error);
@@ -360,9 +360,9 @@ export class CalendarEnhancedService implements OnDestroy {
     );
   }
 
-  //Optimistic delete
+  // Optimistic delete
   deleteBookingOptimistic(bookingId: string): Observable<boolean> {
-    //Store for rollback
+    // Store for rollback
     const currentState = this.optimisticState.value;
     const currentBookings = this.existingBookings.value;
 
@@ -375,17 +375,17 @@ export class CalendarEnhancedService implements OnDestroy {
       }
     ]);
 
-    //Remove from existing bookings for conflict detection
+    // Remove from existing bookings for conflict detection
     const updatedBookings = currentBookings.filter(b => b.id !== bookingId);
     this.existingBookings.next(updatedBookings);
 
     return this.api.delete<boolean>(`/api/Bookings/${bookingId}`).pipe(
       catchError(error => {
-        //Remove from optimistic state on error (rollback)
+        // Remove from optimistic state on error (rollback)
         const updatedState = currentState.filter(item => item.id !== bookingId);
         this.optimisticState.next(updatedState);
 
-        //Rollback existing bookings
+        // Rollback existing bookings
         this.existingBookings.next(currentBookings);
 
         return throwError(() => error);
@@ -393,17 +393,17 @@ export class CalendarEnhancedService implements OnDestroy {
     );
   }
 
-  //Public method to check conflicts
+  // Public method to check conflicts
   checkForConflicts(booking: BookingDto, excludeBookingId?: string): ConflictResult {
     return this.checkBookingConflict(booking, excludeBookingId);
   }
 
-  //Public method to set new booking for real-time detection
+  // Public method to set new booking for real-time detection
   setNewBookingForConflictDetection(booking: BookingDto | null): void {
     this.newBooking.next(booking);
   }
 
-  //Public method to manually refresh existing bookings
+  // Public method to manually refresh existing bookings
   refreshExistingBookings(): void {
     const oneMonthAgo = new Date();
     oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1);
@@ -413,7 +413,7 @@ export class CalendarEnhancedService implements OnDestroy {
     this.getBookings(oneMonthAgo, oneMonthLater).subscribe();
   }
 
-  //Public method to get available time slots suggestions
+  // Public method to get available time slots suggestions
   getAvailableTimeSlots(startDate: Date, durationMinutes: number): Observable<TimeSlot[]> {
     const endDate = new Date(startDate);
     endDate.setMinutes(endDate.getMinutes() + durationMinutes);
@@ -433,7 +433,7 @@ export class CalendarEnhancedService implements OnDestroy {
           }];
         }
 
-        //Generate alternative suggestions
+        // Generate alternative suggestions
         const suggestions: TimeSlot[] = [];
 
         const sameTimeTomorrow = new Date(startDate);
@@ -445,7 +445,7 @@ export class CalendarEnhancedService implements OnDestroy {
         const tomorrowStartStr = this.extractTimePart(this.toTimeZoneIso(sameTimeTomorrow));
         const tomorrowEndStr = this.extractTimePart(this.toTimeZoneIso(endTimeTomorrow));
 
-        //One hour later today
+        // One hour later today
         const oneHourLater = new Date(startDate);
         oneHourLater.setHours(oneHourLater.getHours() + 1);
         const endTimeOneHourLater = new Date(endDate);
@@ -475,12 +475,12 @@ export class CalendarEnhancedService implements OnDestroy {
   }
 
   private setupConflictDetection(): void {
-    //Use combineLatest to merge current bookings with the new booking being created
+    // Use combineLatest to merge current bookings with the new booking being created
     combineLatest([
       this.existingBookings.pipe(distinctUntilChanged()),
       this.newBooking.pipe(distinctUntilChanged())
     ]).pipe(
-      debounceTime(100), //Small debounce for performance
+      debounceTime(100), // Small debounce for performance
       map(([existingBookings, newBooking]) => {
         if (!newBooking) {
           return {
@@ -508,7 +508,7 @@ export class CalendarEnhancedService implements OnDestroy {
 
     const hasConflict = conflictingEvents.length > 0;
 
-    //Generate TimeSlot suggestions if there's a conflict
+    // Generate TimeSlot suggestions if there's a conflict
     const suggestions = hasConflict ? this.generateTimeSlotSuggestions(newBooking, existingBookings) : [];
 
     return {
@@ -539,14 +539,14 @@ export class CalendarEnhancedService implements OnDestroy {
     const suggestions: TimeSlot[] = [];
     const duration = new Date(newBooking.endTime).getTime() - new Date(newBooking.startTime).getTime();
 
-    //Generate alternative times
+    // Generate alternative times
     const sameTimeTomorrow = new Date(newBooking.startTime);
     sameTimeTomorrow.setDate(sameTimeTomorrow.getDate() + 1);
 
     const oneHourLater = new Date(newBooking.startTime);
     oneHourLater.setHours(oneHourLater.getHours() + 1);
 
-    //Create TimeSlot suggestions
+    // Create TimeSlot suggestions
     const suggestion1Date = this.extractDatePart(this.toTimeZoneIso(sameTimeTomorrow));
     const suggestion1Start = this.extractTimePart(this.toTimeZoneIso(sameTimeTomorrow));
     const suggestion1End = this.extractTimePart(this.toTimeZoneIso(new Date(sameTimeTomorrow.getTime() + duration)));
@@ -555,7 +555,7 @@ export class CalendarEnhancedService implements OnDestroy {
     const suggestion2Start = this.extractTimePart(this.toTimeZoneIso(oneHourLater));
     const suggestion2End = this.extractTimePart(this.toTimeZoneIso(new Date(oneHourLater.getTime() + duration)));
 
-    //Create TimeSlot objects
+    // Create TimeSlot objects
     const suggestion1: TimeSlot = {
       date: suggestion1Date,
       startTime: suggestion1Start,
@@ -570,7 +570,7 @@ export class CalendarEnhancedService implements OnDestroy {
       isAvailable: true
     };
 
-    //Only add if they don't conflict with existing bookings
+    // Only add if they don't conflict with existing bookings
     if (!this.hasTimeSlotConflict(suggestion1, existingBookings)) {
       suggestions.push(suggestion1);
     }
@@ -583,7 +583,7 @@ export class CalendarEnhancedService implements OnDestroy {
   }
 
   private hasTimeSlotConflict(timeSlot: TimeSlot, bookings: BookingDto[]): boolean {
-    //Convert TimeSlot to a date range for comparison
+    // Convert TimeSlot to a date range for comparison
     const timeSlotStart = new Date(`${timeSlot.date}T${timeSlot.startTime}:00`);
     const timeSlotEnd = new Date(`${timeSlot.date}T${timeSlot.endTime}:00`);
 
@@ -603,12 +603,12 @@ export class CalendarEnhancedService implements OnDestroy {
     return 'default-user-id';
   }
 
-  //Get current conflict state
+  // Get current conflict state
   getCurrentConflictState(): ConflictResult {
     return this.conflicts$.value;
   }
 
-  //Manually trigger conflict check
+  // Manually trigger conflict check
   triggerConflictCheck(): void {
     const newBooking = this.newBooking.value;
     if (newBooking) {
@@ -617,7 +617,7 @@ export class CalendarEnhancedService implements OnDestroy {
     }
   }
 
-  //Get all optimistic bookings
+  // Get all optimistic bookings
   getOptimisticBookings(): OptimisticBooking[] {
     return this.optimisticState.value;
   }

@@ -11,29 +11,6 @@ export class AvailabilityService {
     return this.api.get<AvailabilityRule[]>('/api/Availability/rules');
   }
 
-  //getAvailableSlots(userId: string, date: string): Observable<string[]> {
-  //  return this.api.get<string[]>(`/api/Availability/${userId}/available-slots`, {
-  //    date: date
-  //  });
-  //}
-
-  //getAvailableSlotsAsTimeSlots(userId: string, dateStr: string): Observable<TimeSlot[]> {
-  //  return this.getAvailableSlots(userId, dateStr).pipe(
-  //    map((dateStrings: string[]) => {
-  //      return dateStrings.map(dateString => {
-  //        const startTime = new Date(dateString);
-  //        const endTime = new Date(startTime.getTime() + 30 * 60000); //30 minutes slots
-  //        return {
-  //          startTime: startTime.toISOString(),
-  //          endTime: endTime.toISOString(),
-  //          isAvailable: true
-  //        } as TimeSlot;
-  //      });
-  //    })
-  //  );
-  //}
-
-  // availability.service.ts
   getAvailableSlots(userId: string, date: string): Observable<AvailableSlotDto[]> {
     return this.api.get<AvailableSlotDto[]>(`/api/Availability/${userId}/available-slots`, {
       date: date
@@ -45,12 +22,12 @@ export class AvailabilityService {
       map((availableSlots: AvailableSlotDto[]) => {
         return availableSlots.map(slot => {
           const startTime = new Date(slot.startTime);
-          const endTime = new Date(startTime.getTime() + 30 * 60000); // 30 minutes slots
+          const endTime = new Date(startTime.getTime() + 30 * 60000);
 
           return {
             startTime: startTime.toISOString(),
             endTime: endTime.toISOString(),
-            availabilitySlotId: slot.availabilitySlotId, // Pass the ID
+            availabilitySlotId: slot.availabilitySlotId, // Pass the id
             isAvailable: true
           } as TimeSlot;
         });

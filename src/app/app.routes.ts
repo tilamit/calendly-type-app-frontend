@@ -20,14 +20,10 @@ export const routes: Routes = [
       { path: "dashboard", loadComponent: () => import("./features/dashboard/dashboard.component").then(m => m.DashboardComponent) },
       { path: "calendar", loadComponent: () => import("./shared/calendar/enhanced-calendar-container.component").then(m => m.EnhancedCalendarContainerComponent) },
       { path: "bookings", loadComponent: () => import("./features/bookings/bookings.component").then(m => m.BookingsComponent) },
-      { path: "availability", loadComponent: () => import("./features/availability/availability.component").then(m => m.AvailabilityComponent) },
-      { path: "event-types", loadComponent: () => import("./features/event-types/event-types.component").then(m => m.EventTypesComponent) },
-      { path: "event-types/new", loadComponent: () => import("./features/event-types/new-event-type.component").then(m => m.NewEventTypeComponent) }
+      //{ path: "availability", loadComponent: () => import("./features/availability/availability.component").then(m => m.AvailabilityComponent) },
+      //{ path: "event-types", loadComponent: () => import("./features/event-types/event-types.component").then(m => m.EventTypesComponent) },
+      //{ path: "event-types/new", loadComponent: () => import("./features/event-types/new-event-type.component").then(m => m.NewEventTypeComponent) }
     ]
-  },
-  {
-    path: "book/:username/:slug",
-    loadComponent: () => import("./features/public-booking/public-booking.component").then(m => m.PublicBookingComponent)
   },
   // New public route for booking details
   {

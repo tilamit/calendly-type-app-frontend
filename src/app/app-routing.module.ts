@@ -11,12 +11,10 @@ const routes: Routes = [
     canActivate: [authGuard],
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-      { path: 'dashboard', loadComponent: () => import('./features/dashboard/dashboard.component').then(m => m.DashboardComponent) },
-      { path: 'calendar', loadComponent: () => import('./shared/calendar/calendar-container.component').then(m => m.CalendarContainerComponent) },
+      { path: 'dashboard', loadComponent: () => import('./features/dashboard/dashboard.component').then(m => m.DashboardComponent) }
       { path: 'bookings', loadComponent: () => import('./features/bookings/bookings.component').then(m => m.BookingsComponent) },
     ]
   },
-  { path: 'book/:username/:slug', loadComponent: () => import('./features/public-booking/public-booking.component').then(m => m.PublicBookingComponent) },
   { path: '**', redirectTo: '/dashboard' } // Keep this, but might need adjustment
 ];
 

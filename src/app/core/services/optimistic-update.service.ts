@@ -1,4 +1,3 @@
-// optimistic-update.service.ts
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, throwError } from 'rxjs';
 import { tap, catchError } from 'rxjs/operators';
@@ -22,7 +21,7 @@ export class OptimisticUpdateService {
     this.applyUpdate({ events: [...previous.events, event] });
     return this.api.post<CalendarEvent>('/api/Calendar/events', event).pipe(
       tap(serverEvent => {
-        //Replace temporary event with server event
+        // Replace temporary event with server event
         const updatedEvents = previous.events.map(e =>
           e.id === event.id ? serverEvent : e
         );
@@ -35,17 +34,17 @@ export class OptimisticUpdateService {
   updateEventOptimistically(event: CalendarEvent): Observable<CalendarEvent> {
     const previous = this.state.value;
 
-    //Immediately update UI with new event
+    // Immediately update UI with new event
     const updatedEvents = previous.events.map(e =>
       e.id === event.id ? event : e
     );
 
     this.applyUpdate({ events: updatedEvents });
 
-    //Call backend API
+    // Call backend API
     return this.api.put<CalendarEvent>(`/api/Calendar/events/${event.id}`, event).pipe(
       tap(serverEvent => {
-        //Update with server response
+        // Update with server response
         const finalEvents = updatedEvents.map(e =>
           e.id === event.id ? serverEvent : e
         );
@@ -58,11 +57,11 @@ export class OptimisticUpdateService {
   deleteEventOptimistically(eventId: string): Observable<boolean> {
     const previous = this.state.value;
 
-    //Immediately remove from UI
+    // Immediately remove from UI
     const updatedEvents = previous.events.filter(event => event.id !== eventId);
     this.applyUpdate({ events: updatedEvents });
 
-    //Call backend API
+    // Call backend API
     return this.api.delete<boolean>(`/api/Calendar/events/${eventId}`).pipe(
       tap(success => {
         if (success) {
@@ -82,8 +81,8 @@ export class OptimisticUpdateService {
     return throwError(() => error);
   }
 
-  //Add this public method to OptimisticUpdateService
-  //This allows components to manually update the state
+  // Add this public method to OptimisticUpdateService
+  // This allows components to manually update the state
   updateEvents(events: CalendarEvent[]): void {
     this.state.next({ events, error: null });
   }

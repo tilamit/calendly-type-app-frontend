@@ -16,7 +16,7 @@ import { authInterceptor } from './core/interceptors/auth.interceptor';
     HttpClientModule
   ],
   providers: [
-    // NEW: Provide HTTP interceptor
+    // Provide HTTP interceptor
     provideHttpClient(
       withInterceptors([authInterceptor])
     )

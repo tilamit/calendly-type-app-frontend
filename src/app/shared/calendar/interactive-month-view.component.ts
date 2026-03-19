@@ -183,7 +183,7 @@ export class InteractiveMonthViewComponent implements OnInit, OnChanges {
       },
       error: (err) => {
         console.error('Error loading calendar data:', err);
-        //Fallback to generating calendar dates locally
+        // Fallback to generating calendar dates locally
         this.generateCalendarDates();
       }
     });

@@ -5,6 +5,7 @@ import { BookingFormData } from 'src/app/core/models/calendar-enhanced.model';
 import { CalendarEnhancedService } from 'src/app/core/services/calendar-enhanced.service';
 import { TimeSlot } from 'src/app/core/models/availability.model';
 import { AvailabilityService } from '../../core/services/availability.service';
+import { format } from 'date-fns/format';
 
 @Component({
   selector: 'app-booking-form',
@@ -341,7 +342,6 @@ export class BookingFormComponent implements OnInit {
     guestName: '',
     guestEmail: '',
     userId: '22222222-2222-2222-2222-222222222222',
-    //availableSlots: '',
     startTime: new Date(),
     endTime: new Date(),
     meetingTitle: '',
@@ -360,25 +360,22 @@ export class BookingFormComponent implements OnInit {
   private loadAvailableSlots(): void {
     if (!this.selectedDate) return;
 
-    //Extract id
+    // Extract id
     const userString = localStorage.getItem('current_user') ?? '{}';
     const user = JSON.parse(userString);
     const userId = user?.id;
 
-    const nextDate = new Date(this.selectedDate);
-    nextDate.setDate(nextDate.getDate()); //This handles month/year rollover automatically
+    // Format the date directly without timezone issues
+    const dateStr = format(this.selectedDate, 'yyyy-MM-dd');
+    console.log(dateStr);
 
-    //Then format it
-    const dateStr = nextDate.toISOString().split('T')[0];
-    console.log('Loading available slots for date:', dateStr);
-
-    this.service.getAvailableSlotsAsTimeSlots(userId, '2026-02-26').subscribe({
+    this.service.getAvailableSlotsAsTimeSlots(userId, dateStr).subscribe({
       next: (slots) => {
         this.availableSlots = slots;
 
         console.log('Available slots received:', slots);
 
-        //Auto-select first slot if available
+        // Auto-select first slot if available
         if (this.availableSlots.length > 0 && !this.isEditing) {
           this.selectSlot(this.availableSlots[0]);
         }
@@ -392,11 +389,67 @@ export class BookingFormComponent implements OnInit {
 
   selectSlot(slot: TimeSlot): void {
     this.selectedSlot = slot;
-    if (slot) {
-      this.formData.startTime = new Date(slot.startTime);
-      this.formData.endTime = new Date(slot.endTime);
+    if (slot && this.selectedDate) {
+
+      // Get year, month, day from Date object
+      const year = this.selectedDate.getFullYear();
+      const month = this.selectedDate.getMonth(); // 0-11 (Jan = 0)
+      const day = this.selectedDate.getDate();
+
+      // Extract time from the ISO strings
+      const startDate = new Date(slot.startTime);
+      const endDate = new Date(slot.endTime);
+
+      // Create new dates with selected date + time from slot
+      this.formData.startTime = new Date(
+        year,
+        month,  // Month is already 0-indexed from getMonth()
+        day,
+        startDate.getHours(),
+        startDate.getMinutes(),
+        startDate.getSeconds()
+      );
+
+      this.formData.endTime = new Date(
+        year,
+        month,
+        day,
+        endDate.getHours(),
+        endDate.getMinutes(),
+        endDate.getSeconds()
+      );
+
       this.formData.availabilitySlotId = slot.availabilitySlotId;
     }
+  }
+
+  extractTimeFromDateTime(dateTimeStr: string): string {
+    const parts = dateTimeStr.split(' ');
+    if (parts.length >= 3) {
+      return `${parts[1]} ${parts[2]}`;
+    } else if (parts.length === 2) {
+      return parts[1];
+    }
+    return dateTimeStr;
+  }
+
+  private convertTo24HourFormat(timeStr: string): string {
+    timeStr = timeStr.trim().toLowerCase();
+
+    // Handle "02:30:00pm" or "02:30:00 pm"
+    const match = timeStr.match(/(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?\s*([ap]m)?/);
+
+    if (!match) return timeStr;
+
+    let hours = parseInt(match[1], 10);
+    const minutes = match[2];
+    const seconds = match[3] || '00';
+    const ampm = match[4];
+
+    if (ampm === 'pm' && hours < 12) hours += 12;
+    if (ampm === 'am' && hours === 12) hours = 0;
+
+    return `${hours.toString().padStart(2, '0')}:${minutes}:${seconds}`;
   }
 
   isSlotSelected(slot: TimeSlot): boolean {
@@ -416,25 +469,25 @@ export class BookingFormComponent implements OnInit {
   submitForm(): void {
     if (!this.isFormValid()) return;
 
-    //Add this flag to track processing
+    // Add this flag to track processing
     this.isProcessing = true;
 
     if (this.isEditing && this.existingBookingId) {
-      //Optimistic update
+      // Optimistic update
       const tempBooking = {
         id: this.existingBookingId,
         ...this.formData,
         status: 'updating'
       };
 
-      //Emit optimistic update immediately
+      // Emit optimistic update immediately
       this.bookingUpdated.emit(tempBooking);
 
-      //Call optimistic service
+      // Call optimistic service
       this.calendarService.updateBookingOptimistic(this.existingBookingId, this.formData).subscribe({
         next: (updatedBooking) => {
           this.isProcessing = false;
-          //Emit again with real data
+          // Emit again with real data
           this.bookingUpdated.emit(updatedBooking);
           this.closeForm();
         },
@@ -445,7 +498,7 @@ export class BookingFormComponent implements OnInit {
         }
       });
     } else {
-      //Optimistic create
+      // Optimistic create
       const tempId = `temp-${Date.now()}`;
       const tempBooking = {
         id: tempId,
@@ -453,12 +506,12 @@ export class BookingFormComponent implements OnInit {
         status: 'creating'
       };
 
-      //Emit optimistic create immediately
+      // Emit optimistic create immediately
       this.bookingCreated.emit(tempBooking);
 
       console.log('Optimistically created booking:', this.formData);
 
-      //Call optimistic service
+      // Call optimistic service
       this.calendarService.createBookingOptimistic(this.formData).subscribe({
         next: (newBooking) => {
 
@@ -466,7 +519,7 @@ export class BookingFormComponent implements OnInit {
 
           this.isProcessing = false;
           console.log(newBooking.startTime + ' ' + newBooking.endTime);
-          //Emit again with real data
+          // Emit again with real data
           this.bookingCreated.emit(newBooking);
           this.closeForm();
         },
@@ -478,36 +531,6 @@ export class BookingFormComponent implements OnInit {
       });
     }
   }
-
-
-  //submitForm(): void {
-  //  if (!this.isFormValid()) return;
-
-  //  if (this.isEditing && this.existingBookingId) {
-  //    this.calendarService.updateBooking(this.existingBookingId, this.formData).subscribe({
-  //      next: (updatedBooking) => {
-  //        this.bookingUpdated.emit(updatedBooking);
-  //        this.closeForm();
-  //      },
-  //      error: (err) => {
-  //        console.error('Error updating booking:', err);
-  //        alert('Failed to update booking. Please try again.');
-  //      }
-  //    });
-  //  } else
-  //  {
-  //    this.calendarService.createBooking(this.formData).subscribe({
-  //      next: (newBooking) => {
-  //        this.bookingCreated.emit(newBooking);
-  //        this.closeForm();
-  //      },
-  //      error: (err) => {
-  //        console.error('Error creating booking:', err);
-  //        alert('Failed to create booking. Please try again.');
-  //      }
-  //    });
-  //  }
-  //}
 
   deleteBooking(): void {
     if (!this.existingBookingId || !confirm('Are you sure you want to delete this booking?')) {

@@ -25,7 +25,7 @@ export class AuthCallbackComponent implements OnInit {
       this.auth.handleCallback(code).subscribe({
         next: (user) => {
           console.log('Login successful for user:', user);
-          // MODIFIED: Simply navigate to dashboard on success
+          // Simply navigate to dashboard on success
           this.router.navigate(['/dashboard']);
         },
         error: (error) => {

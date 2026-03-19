@@ -90,10 +90,10 @@
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {
             "production": {
-              "browserTarget": "AngularAppNew:build:production"
+              "buildTarget": "AngularAppNew:build:production"
             },
             "development": {
-              "browserTarget": "AngularAppNew:build:development"
+              "buildTarget": "AngularAppNew:build:development"
             }
           },
           "defaultConfiguration": "development"
@@ -101,7 +101,7 @@
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "browserTarget": "AngularAppNew:build"
+            "buildTarget": "AngularAppNew:build"
           }
         },
         "test": {

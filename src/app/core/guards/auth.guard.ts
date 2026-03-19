@@ -1,4 +1,3 @@
-// core/guards/auth.guard.ts
 import { CanActivateFn, Router } from '@angular/router';
 import { inject } from '@angular/core';
 import { AuthService } from '../services/auth.service';
@@ -16,7 +15,7 @@ export const authGuard: CanActivateFn = () => {
     return router.parseUrl('/auth/login');
   }
 
-  // NEW: Validate token with backend to check Google token status
+  // Validate token with backend to check Google token status
   return auth.validateToken().pipe(
     map(response => {
       console.log('AuthGuard: Token validation result:', response);

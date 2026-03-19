@@ -30,7 +30,7 @@ export class DashboardComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    //Extract id
+    // Extract id
     const userString = localStorage.getItem('current_user') ?? '{}';
     const user = JSON.parse(userString);
     const userId = user?.id;

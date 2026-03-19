@@ -158,17 +158,17 @@ export class LayoutComponent implements OnInit {
 
   logout(): void {
     alert("Logging out...");
-    //Clear localStorage items
+    // Clear localStorage items
     localStorage.removeItem('auth_token');
     localStorage.removeItem('current_user');
 
     this.reloadPage()
 
-    //Redirect to login page
+    // Redirect to login page
     this.router.navigate(['/auth/login']);
   }
 
-  //Reload
+  // Reload
   reloadPage(): void {
     window.location.reload();
   }

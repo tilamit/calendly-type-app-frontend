@@ -18,14 +18,14 @@ export class AuthService {
   private readonly currentUser = new BehaviorSubject<User | null>(null);
   public readonly user$ = this.currentUser.asObservable();
 
-  // NEW: Token refresh state
+  // Token refresh state
   private isRefreshing = false;
   private refreshTokenSubject: BehaviorSubject<string | null> = new BehaviorSubject<string | null>(null);
 
   constructor(private http: HttpClient, private router: Router) {
     this.loadStoredUser();
 
-    // NEW: Check token expiry periodically
+    // Check token expiry periodically
     setInterval(() => {
       this.checkTokenExpiry();
     }, 60000); // Check every minute
@@ -47,7 +47,7 @@ export class AuthService {
     });
   }
 
-  // MODIFIED: Handle callback with updated response type
+  // Handle callback with updated response type
   handleCallback(code: string): Observable<User> {
     return this.http.post<AuthResponse>(
       `${environment.apiUrl}/api/Auth/google/callback`,
@@ -58,7 +58,7 @@ export class AuthService {
     );
   }
 
-  // NEW METHOD: Refresh JWT token
+  // Refresh JWT token
   refreshToken(): Observable<AuthResponse> {
     const currentUser = this.currentUser.value;
     if (!currentUser) {
@@ -112,7 +112,7 @@ export class AuthService {
     );
   }
 
-  // NEW METHOD: Check token expiry and refresh if needed
+  // Check token expiry and refresh if needed
   private checkTokenExpiry(): void {
     const currentUser = this.currentUser.value;
     if (!currentUser) return;
@@ -143,7 +143,7 @@ export class AuthService {
     }
   }
 
-  // NEW METHOD: Validate token with backend
+  // Validate token with backend
   validateToken(): Observable<{ isValid: boolean; requiresRefresh: boolean }> {
     const token = this.getToken();
     if (!token) {
@@ -156,7 +156,7 @@ export class AuthService {
     );
   }
 
-  // MODIFIED: Store auth data with expiry
+  // Store auth data with expiry
   private storeAuth(response: AuthResponse): void {
     localStorage.setItem('auth_token', response.token);
     localStorage.setItem('current_user', JSON.stringify(response.user));
@@ -165,7 +165,7 @@ export class AuthService {
     this.currentUser.next(response.user);
   }
 
-  // MODIFIED: Check authentication with expiry
+  // Check authentication with expiry
   isAuthenticated(): boolean {
     const user = this.currentUser.value;
     if (!user) return false;
@@ -182,12 +182,12 @@ export class AuthService {
     return this.currentUser.value;
   }
 
-  // NEW METHOD: Get token for interceptor
+  // Get token for interceptor
   getToken(): string | null {
     return localStorage.getItem('auth_token');
   }
 
-  // MODIFIED: Load stored user with expiry check
+  // Load stored user with expiry check
   private loadStoredUser(): void {
     const stored = localStorage.getItem('current_user');
     const user = stored ? JSON.parse(stored) : null;
@@ -206,7 +206,7 @@ export class AuthService {
     }
   }
 
-  // MODIFIED: Clear all stored data on logout
+  // Clear all stored data on logout
   logout(): void {
     localStorage.removeItem('auth_token');
     localStorage.removeItem('current_user');
